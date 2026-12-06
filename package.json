@@ -1,0 +1,20 @@
+{
+  "name": "cyrus-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

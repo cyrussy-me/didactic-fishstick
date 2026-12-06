@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { getTopics } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const SITE_NAME = 'Cyrus Sy';
+const { title, description = 'Notes on marketing, running, and building useful systems.' } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+const navTopics = (await getTopics()).filter((t) => t.data.nav);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href.replace(/\/$/, '') || (href !== '/' && path.startsWith(href)) ? 'page' : undefined);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="site-name" href="/">CYRUS SY</a>
+        <nav class="site-nav" aria-label="Site">
+          {navTopics.map((t) => (
+            <a href={`/topics/${t.id}/`} aria-current={current(`/topics/${t.id}`)}>{t.data.title}</a>
+          ))}
+          <a href="/about/" aria-current={current('/about')}>About</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>&copy; {new Date().getFullYear()} Cyrus Sy</span>
+        <nav aria-label="Footer">
+          <a href="/topics/">Topics</a>
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

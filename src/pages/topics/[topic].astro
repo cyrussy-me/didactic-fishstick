@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostEntry from '../../components/PostEntry.astro';
+import { getPosts, getTopics } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+  return topics.map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}
+
+const { topic } = Astro.props;
+const { Content } = await render(topic);
+const topics = await getTopics();
+const posts = (await getPosts()).filter((p) => p.data.topics.includes(topic.id));
+---
+<Base title={topic.data.title} description={topic.data.description}>
+  <section class="intro">
+    <h1>{topic.data.title}</h1>
+    <div class="prose"><Content /></div>
+  </section>
+
+  <section class="feed" aria-label={`${topic.data.title} posts`}>
+    <h2 class="label">Posts</h2>
+    {posts.length === 0 && <p class="empty">Nothing here yet.</p>}
+    {posts.map((post) => <PostEntry post={post} topics={topics} />)}
+  </section>
+</Base>

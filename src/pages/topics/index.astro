@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, getTopics } from '../../lib/content';
+
+const topics = await getTopics();
+const posts = await getPosts();
+const count = (id: string) => posts.filter((p) => p.data.topics.includes(id)).length;
+---
+<Base title="Topics">
+  <section class="intro">
+    <h1>Topics</h1>
+  </section>
+  <ul class="topic-list">
+    {topics.map((t) => (
+      <li>
+        <div>
+          <a href={`/topics/${t.id}/`}>{t.data.title}</a>
+          <p>{t.data.description}</p>
+        </div>
+        <span class="count">{count(t.id)} {count(t.id) === 1 ? 'post' : 'posts'}</span>
+      </li>
+    ))}
+  </ul>
+</Base>

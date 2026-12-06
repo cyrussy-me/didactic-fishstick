@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PostEntry from '../components/PostEntry.astro';
+import { getPosts, getTopics } from '../lib/content';
+
+const posts = await getPosts();
+const topics = await getTopics();
+---
+<Base>
+  <section class="intro">
+    <h1>Hi, I&rsquo;m Cyrus.</h1>
+    <p>
+      Product marketer with an engineering background. I write short notes on
+      marketing, running, and building systems that help people do good work.
+    </p>
+    <p><a href="/about/">More about me</a></p>
+  </section>
+
+  <section class="feed" aria-label="Posts">
+    <h2 class="label">Latest</h2>
+    {posts.length === 0 && <p class="empty">First posts coming soon.</p>}
+    {posts.map((post) => <PostEntry post={post} topics={topics} />)}
+  </section>
+</Base>
