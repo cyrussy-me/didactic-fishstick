@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import { formatDate, type Post, type Topic } from '../lib/content';
+
+interface Props {
+  post: Post;
+  topics: Topic[];
+}
+
+const { post, topics } = Astro.props;
+const { title, date, summary, draft } = post.data;
+const url = `/posts/${post.id}/`;
+const postTopics = topics.filter((t) => post.data.topics.includes(t.id));
+const { Content } = summary ? { Content: null } : await render(post);
+---
+<article class="entry">
+  <div class="meta">
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    {postTopics.map((t) => <a href={`/topics/${t.id}/`}>#{t.id}</a>)}
+    {draft && <span class="draft">draft</span>}
+  </div>
+  <h2><a href={url}>{title}</a></h2>
+  <div class="prose">
+    {summary ? (
+      <>
+        <p>{summary}</p>
+        <p><a class="more" href={url}>Read the post &rarr;</a></p>
+      </>
+    ) : (
+      Content && <Content />
+    )}
+  </div>
+</article>
